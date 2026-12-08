@@ -1,7 +1,6 @@
 # Hoàng Văn Thắng - Feature Engineer & QA
 
-> **Greenfield:** Repo chỉ có docs. Đọc [BOOTSTRAP.md](BOOTSTRAP.md) trước. Được phép tạo source mới theo stack và ownership chung; các tham chiếu tới code cũ chỉ áp dụng nếu code đó thật sự tồn tại. Không dừng vì thiếu project manifest. Không tự scaffold project riêng.
-
+Onboarding, combo lịch dự phòng, danh sách mong muốn và bộ kiểm thử QA nằm trên nhánh `feat/phase2-feature-qa`. Các ca API và đổi lớp cần checkout tích hợp với `feat/phase2-backend`.
 
 ## 1. Scope
 
@@ -67,3 +66,19 @@ Owner #8, #9, #10, #12, #13, #16. Chịu trách nhiệm onboarding, combo import
 - [ ] API tests kiểm tra consent, reject, chốt giờ, auth và contact visibility.
 - [ ] Kịch bản phỏng vấn lần 2 chạy trên desktop/mobile URL thật, bug được phân loại và retest.
 - [ ] Build/test liên quan đạt; mẫu JSON và kết quả QA đã bàn giao.
+
+## 5. Chạy kiểm thử và demo
+
+- [File combo mẫu v1](combo-mau-v1.json) dùng dữ liệu giả. Nút **Nạp combo** kiểm tra file JSON UTF-8 tối đa 256 KB và thay combo sau khi toàn bộ dữ liệu hợp lệ. Nút **Tải combo** xuất cùng schema. Combo, mong muốn và trạng thái hướng dẫn được lưu riêng trong `localStorage`.
+- Điểm gắn onboarding gồm `home-combo`, `class-code-copy`, `combo-transfer`, `wishes`, `home-swap` và nút `onboarding-replay`. Khi điểm gắn chưa hiện, bước đó vẫn giải thích thao tác và bảng hướng dẫn bỏ qua việc tô điểm gắn.
+- Kiểm tra riêng nhánh tính năng bằng `npm ci`, `npm run lint`, `npm test`, `npm run build` và `npm run typecheck`.
+
+Để kiểm thử hệ thống, chạy bản đã tích hợp hai nhánh, với API thật và PostgreSQL riêng cho QA. Migrate và seed DB bằng các lệnh của [backend](BACKEND-RUNBOOK.md). Chọn một trình duyệt Playwright đã cài hoặc chỉ định `CHROME_PATH`.
+
+```sh
+export PHASE2_QA_BASE_URL=http://127.0.0.1:3000
+# Truyền PHASE2_QA_DATABASE_URL qua môi trường chạy, trỏ tới DB QA của URL trên.
+npx playwright test --config playwright.qa.config.ts
+```
+
+Đối với Vercel Preview, đặt `PHASE2_QA_BASE_URL` thành origin của preview và cấp `PHASE2_QA_VERCEL_OIDC` từ phiên phát triển được dự án cho phép. Nếu phiên đó không có quyền truy cập, môi trường chạy có thể cung cấp `PHASE2_QA_VERCEL_BYPASS` tạm thời. Bộ test tạo ID match riêng, dọn đúng các ID này sau khi chạy và từ chối chạy trên domain demo production. Dùng `--project api` cho API HTTP hoặc `--project desktop --project mobile` cho hai kích thước trình duyệt.

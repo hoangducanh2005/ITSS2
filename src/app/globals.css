@@ -26,3 +26,9 @@ button:focus-visible {
   outline: 3px solid #315efb;
   outline-offset: 3px;
 }
+
+[data-tour-active="true"] {
+  outline: 3px solid #315efb;
+  outline-offset: 3px;
+  scroll-margin-top: 12px;
+}
