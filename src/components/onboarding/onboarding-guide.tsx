@@ -38,12 +38,18 @@ export function OnboardingGuide() {
 
     const target = document.querySelector(`[data-tour="${step.anchor}"]`);
     if (!(target instanceof HTMLElement) || !target.getClientRects().length) return;
+    const panelBounds = panel.getBoundingClientRect();
+    // Let the page scroll past its normal end so the last card can sit above the guide.
+    document.body.style.setProperty("--tour-panel-space", `${Math.ceil(panelBounds.height) + 24}px`);
     target.setAttribute("data-tour-active", "true");
     const bounds = target.getBoundingClientRect();
-    if (bounds.top < 0 || bounds.bottom > panel.getBoundingClientRect().top) {
+    if (bounds.top < 0 || bounds.bottom > panelBounds.top) {
       target.scrollIntoView({ block: "start", behavior: "instant" });
     }
-    return () => target.removeAttribute("data-tour-active");
+    return () => {
+      target.removeAttribute("data-tour-active");
+      document.body.style.removeProperty("--tour-panel-space");
+    };
   }, [step, pathname]);
 
   function dismiss(result: "completed" | "skipped") {
@@ -66,6 +72,7 @@ export function OnboardingGuide() {
         Xem lại hướng dẫn
       </button>
       <dialog
+        aria-describedby="onboarding-description"
         aria-labelledby="onboarding-title"
         className="fixed inset-x-0 bottom-3 top-auto mx-auto my-0 max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-5 text-ink shadow-2xl backdrop:bg-slate-950/25 sm:left-auto sm:right-6 sm:bottom-6 sm:p-6"
         onCancel={(event) => { event.preventDefault(); dismiss("skipped"); }}
@@ -75,7 +82,7 @@ export function OnboardingGuide() {
           <div className="space-y-4">
             <p className="text-xs font-bold text-brand">Hướng dẫn sử dụng · {stepIndex + 1}/{steps.length}</p>
             <h2 className="text-xl font-semibold tracking-tight focus:outline-none" id="onboarding-title" ref={heading} tabIndex={-1}>{step.title}</h2>
-            <p className="text-sm leading-6 text-slate-700">{step.description}</p>
+            <p className="text-sm leading-6 text-slate-700" id="onboarding-description">{step.description}</p>
             <div className="flex flex-wrap items-center gap-2">
               <button className="rounded-lg px-2 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100" onClick={() => dismiss("skipped")} type="button">Bỏ qua</button>
               {stepIndex > 0 ? <button className="ml-auto rounded-lg px-2 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100" onClick={() => setStepIndex(stepIndex - 1)} type="button">Quay lại</button> : null}

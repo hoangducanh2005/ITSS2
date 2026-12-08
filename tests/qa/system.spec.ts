@@ -34,7 +34,12 @@ test("first visit, skip, replay and completion work without covering actions", a
   await page.goto("/");
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("heading", { name: "Chuẩn bị lịch dự phòng" })).toBeVisible();
-  await expect(page.locator('[data-tour="home-combo"]')).toHaveAttribute("data-tour-active", "true");
+  const highlightedCard = page.locator('[data-tour="home-combo"]');
+  await expect(highlightedCard).toHaveAttribute("data-tour-active", "true");
+  await expect.poll(async () => {
+    const [card, panel] = await Promise.all([highlightedCard.boundingBox(), dialog.boundingBox()]);
+    return Boolean(card && panel && card.y >= 0 && card.y + card.height <= panel.y);
+  }).toBe(true);
   await expect(dialog.getByRole("button", { name: "Tiếp" })).toBeInViewport({ ratio: 1 });
   await expect(dialog.getByRole("button", { name: "Bỏ qua" })).toBeInViewport({ ratio: 1 });
   await withoutHorizontalOverflow(page);

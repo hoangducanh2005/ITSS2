@@ -16,6 +16,7 @@ html {
 
 body {
   margin: 0;
+  padding-bottom: var(--tour-panel-space, 0px);
   background: #f5f7fb;
   color: #172033;
   font-family: Arial, Helvetica, sans-serif;
