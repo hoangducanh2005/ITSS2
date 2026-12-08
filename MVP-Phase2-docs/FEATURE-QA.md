@@ -1,10 +1,18 @@
 # Hoàng Văn Thắng - Feature Engineer & QA
 
+> **Greenfield:** Repo chỉ có docs. Đọc [BOOTSTRAP.md](BOOTSTRAP.md) trước. Được phép tạo source mới theo stack và ownership chung; các tham chiếu tới code cũ chỉ áp dụng nếu code đó thật sự tồn tại. Không dừng vì thiếu project manifest. Không tự scaffold project riêng.
+
+
 ## 1. Scope
 
-Owner #8, #9, #10, #12, #13, #16. Chịu trách nhiệm onboarding, combo import/export, API test và system test. Hỗ trợ retest #20 (Đức Anh là owner PDF). Tái sử dụng code/schema combo hiện có; nếu cần API/DB mới, thống nhất với Giang trước. Đọc [INTEGRATION-CONTRACT.md](INTEGRATION-CONTRACT.md).
+Owner #8, #9, #10, #12, #13, #16. Chịu trách nhiệm onboarding, combo import/export, API test và system test. Hỗ trợ retest #20 (Đức Anh là owner PDF). Xây combo editor/model mới theo contract v1; nếu cần API/DB mới, thống nhất với Giang trước. Đọc [INTEGRATION-CONTRACT.md](INTEGRATION-CONTRACT.md).
 
 ## 2. Tasks
+
+### Nền tảng feature (bổ sung)
+
+- Tạo combo editor tối thiểu cho courseCode, classCode, alternativeClassCodes; thêm/xóa/sửa, sao chép mã lớp và lưu localStorage. Tạo màn wishes demo nhập/xóa mã lớp mong muốn (localStorage); không tuyên bố có thuật toán matching Phase 1.
+- Dùng schema v1 của contract, Zod và fixture tổng hợp. Tạo test Vitest/Playwright thực tế sau khi có baseline.
 
 ### #9 - Nội dung onboarding
 
@@ -20,8 +28,8 @@ Owner #8, #9, #10, #12, #13, #16. Chịu trách nhiệm onboarding, combo import
 
 ### #12 - Xuất combo JSON
 
-- Khảo sát model combo hiện tại và cách lưu state. Thống nhất schema JSON có version cùng #13.
-- Nút “Tải combo” xuất `.json` gồm thông tin học phần, mã lớp, lớp thay thế và số phiên bản định dạng; dùng dữ liệu canonical hiện hữu, không tự tạo model không tương thích.
+- Dùng model combo v1 mới và localStorage; thống nhất schema cùng #13.
+- Nút “Tải combo” xuất `.json` gồm thông tin học phần, mã lớp, lớp thay thế và số phiên bản định dạng; dùng schema canonical v1.
 - Ưu tiên export client-side nếu dữ liệu đã đầy đủ và không cần server. Không đưa token, contact, dữ liệu cá nhân hoặc internal state không cần thiết vào file.
 - File xuất có thể nhập lại để phục hồi chính xác nội dung nghiệp vụ; gửi một file mẫu cho Giang dùng demo.
 
@@ -29,7 +37,7 @@ Owner #8, #9, #10, #12, #13, #16. Chịu trách nhiệm onboarding, combo import
 
 - Nút “Nạp combo”, đọc file JSON, kiểm tra khả năng parse, version hỗ trợ, kiểu dữ liệu, trường bắt buộc và cấu trúc combo; không tin dữ liệu file tải lên.
 - Chỉ cập nhật state sau khi toàn bộ file hợp lệ. File lỗi hoặc phiên bản không hỗ trợ trả thông báo tiếng Việt, giữ nguyên combo đang có. Không render raw HTML từ file.
-- Dùng store/persistence hiện hữu. Nếu cần ghi DB, phối hợp Giang để xác định API/authorization; không bypass server validation.
+- Dùng store/persistence mới của combo editor. Nếu cần ghi DB, phối hợp Giang để xác định API/authorization; không bypass server validation.
 - Kiểm tra round-trip export -> import, file JSON lỗi, version sai, thiếu field, kiểu sai và file rỗng.
 
 ### #8 - API tests

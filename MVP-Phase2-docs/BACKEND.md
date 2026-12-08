@@ -1,14 +1,22 @@
 # Nguyễn Thái Giang - Backend & DevOps Engineer
 
+> **Greenfield:** Repo chỉ có docs. Đọc [BOOTSTRAP.md](BOOTSTRAP.md) trước. Được phép tạo source mới theo stack và ownership chung; các tham chiếu tới code cũ chỉ áp dụng nếu code đó thật sự tồn tại. Không dừng vì thiếu project manifest. Không tự scaffold project riêng.
+
+
 ## 1. Scope
 
 Owner #1, #2, #3, #4, #14, #15, #18. Chịu trách nhiệm contract, database, server-side state transitions, authorization, demo, Vercel và Neon. Nếu combo cần server-side support, phối hợp với Thắng thay vì chuyển ownership feature. Đọc [INTEGRATION-CONTRACT.md](INTEGRATION-CONTRACT.md).
 
 ## 2. Tasks
 
+### Nền tảng server (bổ sung)
+
+- Sau khi nhận baseline, tạo users, courses/classes fixture, swap_matches, session demo có kiểm chứng phía server, seed và API list/detail. Dùng synthetic data; không phụ thuộc tài khoản QLĐT thật.
+- Tạo PostgreSQL runtime với Drizzle/Neon; cung cấp migration dialect SQLite và D1 theo sheet, ghi rõ môi trường đã test. Không tự claim hỗ trợ 3 runtime.
+
 ### #1 - API Contract
 
-- Khảo sát routes, auth, response/error format, dữ liệu user/lớp/matching đã có trong repo. Chốt contract cụ thể theo conventions hiện hữu, không tạo API trùng.
+- Dùng contract greenfield đã đề xuất trong INTEGRATION-CONTRACT.md; xác nhận hoặc điều chỉnh cùng nhóm trước khi tích hợp.
 - Công bố endpoint, method, request, response, trạng thái, quyền gọi, lỗi tiếng Việt và ví dụ mock cho Đức Anh/Thắng. Phải có đường lấy trạng thái (tái sử dụng endpoint GET hiện hữu nếu có), đồng ý, từ chối, chốt giờ; quy tắc trả contact.
 - Thống nhất canonical match ID, actor A/B, cách tính UI state, timezone, error codes, hành vi duplicate/conflict. Ghi contract đã thống nhất vào repo; mọi thay đổi báo cả nhóm.
 
@@ -37,11 +45,11 @@ Owner #1, #2, #3, #4, #14, #15, #18. Chịu trách nhiệm contract, database, s
 
 - Tạo dữ liệu giả cho bốn trạng thái UI, bao gồm đủ dữ liệu cho hai vai trò A/B. Có thể thêm case từ chối để kiểm thử.
 - Phối hợp Thắng chuẩn bị một file combo JSON mẫu đúng schema/version. Demo không chứa thông tin cá nhân thật.
-- Seed theo cơ chế repo, không trùng lặp khi chạy lại, không ghi đè hồ sơ người dùng thật.
+- Seed theo script mới có tài liệu, không trùng lặp khi chạy lại, không ghi đè hồ sơ người dùng thật.
 
 ### #15 - Deploy Vercel
 
-- Kiểm tra build, test, environment variables, kết nối Neon và migration trên nhánh đã tích hợp. Dùng cơ chế migration hiện hữu; xác minh bảng mới được tạo thành công.
+- Kiểm tra build, test, environment variables, kết nối Neon và migration trên nhánh đã tích hợp. Dùng migration runner đã triển khai; xác minh bảng mới được tạo thành công.
 - Không đưa secrets vào Git hoặc tài liệu. Kiểm tra endpoint và dữ liệu demo trên URL thật, gửi URL cho nhóm để #16 chạy.
 - Xác minh cấu hình production không dùng mock/local DB ngoài chủ đích. Nếu một môi trường DB chưa kiểm tra được, báo rõ giới hạn thay vì xác nhận đã đạt.
 

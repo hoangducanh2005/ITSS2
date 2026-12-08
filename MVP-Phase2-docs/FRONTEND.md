@@ -1,15 +1,23 @@
 # Hoàng Đức Anh - Frontend Engineer
 
+> **Greenfield:** Repo chỉ có docs. Đọc [BOOTSTRAP.md](BOOTSTRAP.md) trước. Được phép tạo source mới theo stack và ownership chung; các tham chiếu tới code cũ chỉ áp dụng nếu code đó thật sự tồn tại. Không dừng vì thiếu project manifest. Không tự scaffold project riêng.
+
+
 ## 1. Scope
 
 Owner #5, #6, #7, #11, #17, #19, #20. Chịu trách nhiệm trải nghiệm người dùng của trang chủ và toàn bộ luồng đổi lớp, API integration, sửa UI, tài liệu trình diễn. Không tự triển khai nghiệp vụ backend hoặc thay đổi schema DB. Đọc [INTEGRATION-CONTRACT.md](INTEGRATION-CONTRACT.md) và đối chiếu contract thật với Giang.
 
 ## 2. Tasks
 
+### Bootstrap (bổ sung, ưu tiên đầu tiên)
+
+- Đức Anh là người duy nhất khởi tạo baseline theo BOOTSTRAP.md, sau đó bàn giao main cho hai người còn lại. Nếu đang ở nhánh frontend trống, tạo nhánh bootstrap từ main, giữ nhánh cũ và cập nhật nó từ baseline sau merge.
+- Tạo home, swap list/detail UI, demo account selector sử dụng API Giang; tạo shell và điểm neo onboarding. Không xây server auth thay Giang.
+
 ### #11 - Cải thiện trang chủ
 
 - Đặt chức năng đổi lớp ngang hàng lịch dự phòng, làm rõ nhãn “Trước đăng ký” và “Sau đăng ký”. Không thay đổi các luồng cũ ngoài phạm vi cần thiết.
-- Tận dụng route/component hiện tại; đảm bảo cả hai tính năng truy cập được bằng thao tác rõ ràng.
+- Tạo route/component theo BOOTSTRAP.md; đảm bảo cả hai tính năng truy cập được bằng thao tác rõ ràng.
 - Chốt với Thắng các điểm neo ổn định cho onboarding (ví dụ `data-tour`), vị trí menu và nút “Xem lại hướng dẫn”. Thắng sở hữu nội dung/component onboarding; cùng thống nhất cách mount component.
 - Kiểm tra desktop và 375px; không tràn ngang hoặc che nút.
 
@@ -23,7 +31,7 @@ Owner #5, #6, #7, #11, #17, #19, #20. Chịu trách nhiệm trải nghiệm ngư
 
 ### #6 - API integration
 
-- Tái sử dụng API client/auth hiện có. Thay mock bằng dữ liệu thực theo contract do Giang công bố.
+- Tạo API client dùng chung theo contract; sử dụng session do Giang triển khai. Thay mock bằng dữ liệu thực theo contract do Giang công bố.
 - Kết nối lấy trạng thái matching, đồng ý/từ chối, chốt giờ. Dùng response backend làm nguồn trạng thái chính xác; refresh sau mutation/conflict hoặc khi người dùng quay lại theo cơ chế repo hiện có.
 - Disable nút trong lúc request đang chạy để hạn chế double click; xử lý lỗi bằng thông báo tiếng Việt; không hiển thị token, stack trace hoặc response nhạy cảm.
 - Kiểm tra hai tài khoản riêng biệt để đảm bảo label và thao tác chính xác theo từng người. Production không fallback âm thầm sang mock.

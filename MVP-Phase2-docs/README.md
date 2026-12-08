@@ -1,5 +1,8 @@
 # MVP Phase 2 - Work allocation
 
+> **Greenfield:** Repo chỉ có docs. Đọc [BOOTSTRAP.md](BOOTSTRAP.md) trước. Được phép tạo source mới theo stack và ownership chung; các tham chiếu tới code cũ chỉ áp dụng nếu code đó thật sự tồn tại. Không dừng vì thiếu project manifest. Không tự scaffold project riêng.
+
+
 ## 1. Objective
 
 Hoàn thiện các chức năng Phase 2 của hệ thống hỗ trợ đăng ký và đổi lớp học: xác nhận đổi lớp hai phía, hướng dẫn lần đầu, cải thiện trang chủ, nhập/xuất lịch dự phòng, kiểm thử và triển khai môi trường thật.
@@ -14,14 +17,16 @@ Nguồn yêu cầu: [MVP(Phase2)開発進捗管理シート - B](https://docs.go
 | Nguyễn Thái Giang | Backend & DevOps | #1, #2, #3, #4, #14, #15, #18 | [BACKEND.md](BACKEND.md) |
 | Hoàng Văn Thắng | Feature & QA | #8, #9, #10, #12, #13, #16 | [FEATURE-QA.md](FEATURE-QA.md) |
 
-Chuyển #12 và #13 từ Giang sang Thắng để xử lý import/export combo như một feature độc lập, ưu tiên client-side khi dữ liệu và kiến trúc hiện hữu cho phép. Nếu cần thay đổi DB/API, Giang chịu trách nhiệm phần server và Thắng giữ ownership tính năng. Chuyển #20 từ Thắng sang Đức Anh để thống nhất ảnh chụp UI, slide và PDF. Thắng cung cấp kết quả QA để Đức Anh xác nhận trước khi cập nhật PDF. Các task còn lại giữ nguyên chủ sở hữu.
+Chuyển #12 và #13 từ Giang sang Thắng để xử lý import/export combo như một feature độc lập, ưu tiên client-side với model combo mới. Nếu cần thay đổi DB/API, Giang chịu trách nhiệm phần server và Thắng giữ ownership tính năng. Chuyển #20 từ Thắng sang Đức Anh để thống nhất ảnh chụp UI, slide và PDF. Thắng cung cấp kết quả QA để Đức Anh xác nhận trước khi cập nhật PDF. Các task còn lại giữ nguyên chủ sở hữu.
 
 ## 3. Full task register
 
+Ngoài 20 task gốc: Đức Anh sở hữu bootstrap và shell/matching list; Giang sở hữu DB/auth/fixtures nền tảng; Thắng sở hữu combo editor, copy code và wishes demo. Đây là các công việc bổ sung vì không có Phase 1 source; không khẳng định thay thế toàn bộ Phase 1.
+
 | ID | Công việc | Owner | Dependency chính |
 |---|---|---|---|
-| #1 | Thống nhất API contract | Giang | Khảo sát code hiện tại |
-| #2 | DB lưu trạng thái matching | Giang | #1, schema hiện hữu |
+| #1 | Thống nhất API contract | Giang | Chốt contract greenfield |
+| #2 | DB lưu trạng thái matching | Giang | #1, schema mới |
 | #3 | API đồng ý/từ chối | Giang | #1, #2 |
 | #4 | API chốt giờ/mở liên hệ | Giang | #1, #2, #3 |
 | #5 | Matching UI với mock | Đức Anh | #1 (có thể dựng layout trước) |
@@ -30,8 +35,8 @@ Chuyển #12 và #13 từ Giang sang Thắng để xử lý import/export combo 
 | #8 | Test API | Thắng | #1; chạy thật khi #3, #4 sẵn sàng |
 | #9 | Nội dung onboarding | Thắng | PDF/kịch bản hiện có |
 | #10 | Onboarding lần đầu | Thắng | #9, điểm neo UI của #11 |
-| #11 | Cải thiện trang chủ | Đức Anh | Bố cục/route hiện hữu |
-| #12 | Xuất combo JSON | Thắng | Schema combo hiện hữu |
+| #11 | Cải thiện trang chủ | Đức Anh | Bootstrap, route mới |
+| #12 | Xuất combo JSON | Thắng | Schema combo mới |
 | #13 | Nhập combo JSON | Thắng | Schema chung với #12 |
 | #14 | Dữ liệu demo | Giang | #2, #3, #4 và mẫu JSON từ Thắng |
 | #15 | Deploy Vercel/Neon | Giang | Tích hợp các feature, migration |
@@ -43,8 +48,8 @@ Chuyển #12 và #13 từ Giang sang Thắng để xử lý import/export combo 
 
 ## 4. Workflow
 
-1. Cả nhóm đọc README, [INTEGRATION-CONTRACT.md](INTEGRATION-CONTRACT.md) và tài liệu riêng. Kiểm tra README/architecture, package scripts, schema, routes và test hiện hữu trong repo trước khi sửa code. Tái sử dụng stack, không tạo project khác.
-2. Giang chốt API contract với Đức Anh và Thắng. Đức Anh đồng thời chốt điểm neo onboarding trên trang chủ với Thắng. Thắng xác định schema JSON từ dữ liệu combo hiện hữu.
+1. Đức Anh thực hiện bootstrap chung theo BOOTSTRAP.md, commit và đưa baseline vào main qua workflow nhóm; mọi người tạo nhánh feature từ baseline. Cả nhóm đọc contract và tài liệu riêng.
+2. Giang chốt API contract với Đức Anh và Thắng. Đức Anh đồng thời chốt điểm neo onboarding trên trang chủ với Thắng. Thắng dùng schema combo v1 và xây editor tối thiểu.
 3. Code song song: Đức Anh dùng mock khớp contract; Giang làm migration và API; Thắng viết test theo contract, onboarding và JSON feature. Không cần đợi mọi nhánh hoàn tất để bắt đầu.
 4. Tích hợp từng PR nhỏ, review các thay đổi dùng chung. Frontend chuyển sang API thật, test API thật, chạy build/test trước khi merge vào nhánh tích hợp của repo.
 5. Giang deploy; Thắng kiểm thử trên URL thật ở desktop và mobile 375px. Mỗi bug có owner rõ ràng; Đức Anh sửa UI, Giang sửa API/DB và deploy lại. Thắng retest; Đức Anh cập nhật slide/PDF sau khi giao diện ổn định.
