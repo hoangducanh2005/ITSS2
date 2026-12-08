@@ -21,4 +21,11 @@ test("two demo actors see safe consent states and contact gating", async ({ page
   await page.getByRole("button", { name: "Đồng ý" }).click();
   await expect(page.getByText("Đã đồng ý", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("Liên hệ được phép")).toBeVisible();
+
+  const futureTime = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString().slice(0, 16);
+  await page.locator("#schedule-time").fill(futureTime);
+  await page.getByRole("button", { name: "Chốt giờ" }).click();
+  await expect(page.getByText("Đã chốt giờ", { exact: true })).toBeVisible();
+  await expect(page.getByText("Hướng dẫn QLĐT")).toBeVisible();
+  await expect(page.getByText("đổi lớp thành công")).toHaveCount(0);
 });
