@@ -15,6 +15,9 @@ export default defineConfig({
   },
   webServer: {
     command: "npm run dev",
+    env: {
+      NEXT_PUBLIC_USE_MOCK_API: process.env.E2E_MOCK_API ?? "false",
+    },
     url: "http://127.0.0.1:3000",
     reuseExistingServer: !process.env.CI,
   },

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { matchViewSchema } from "@/lib/contracts/match";
+import { actorStateCopy, getActorState } from "@/components/swap/status";
 
 describe("Phase 2 bootstrap", () => {
   it("validates the shared match contract without exposing contact prematurely", () => {
@@ -16,5 +17,13 @@ describe("Phase 2 bootstrap", () => {
 
     expect(result.contact).toBeUndefined();
     expect(result.status).toBe("PENDING");
+  });
+
+  it("derives actor-facing labels from consent state", () => {
+    expect(actorStateCopy[getActorState({ myConsent: false, otherConsent: true, status: "PENDING" })].label).toBe("Chờ bạn đồng ý");
+    expect(actorStateCopy[getActorState({ myConsent: true, otherConsent: false, status: "PENDING" })].label).toBe("Chờ đối phương");
+    expect(actorStateCopy[getActorState({ myConsent: true, otherConsent: true, status: "ACCEPTED" })].label).toBe("Đã đồng ý");
+    expect(actorStateCopy[getActorState({ myConsent: true, otherConsent: true, status: "SCHEDULED" })].label).toBe("Đã chốt giờ");
+    expect(actorStateCopy[getActorState({ myConsent: false, otherConsent: false, status: "REJECTED" })].label).toBe("Đã từ chối");
   });
 });
