@@ -1,0 +1,320 @@
+{
+  "id": "bf359f8b-e9ec-4051-9caa-80c2d8f6ed7f",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.classes": {
+      "name": "classes",
+      "schema": "",
+      "columns": {
+        "course_code": {
+          "name": "course_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "code": {
+          "name": "code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "classes_course_code_courses_code_fk": {
+          "name": "classes_course_code_courses_code_fk",
+          "tableFrom": "classes",
+          "tableTo": "courses",
+          "columnsFrom": [
+            "course_code"
+          ],
+          "columnsTo": [
+            "code"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "classes_course_code_code_pk": {
+          "name": "classes_course_code_code_pk",
+          "columns": [
+            "course_code",
+            "code"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.courses": {
+      "name": "courses",
+      "schema": "",
+      "columns": {
+        "code": {
+          "name": "code",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.swap_matches": {
+      "name": "swap_matches",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "user_a_id": {
+          "name": "user_a_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_b_id": {
+          "name": "user_b_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "course_code": {
+          "name": "course_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "class_a_code": {
+          "name": "class_a_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "class_b_code": {
+          "name": "class_b_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "consent_a": {
+          "name": "consent_a",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "consent_b": {
+          "name": "consent_b",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'PENDING'"
+        },
+        "scheduled_at": {
+          "name": "scheduled_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "swap_matches_user_a_idx": {
+          "name": "swap_matches_user_a_idx",
+          "columns": [
+            {
+              "expression": "user_a_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "swap_matches_user_b_idx": {
+          "name": "swap_matches_user_b_idx",
+          "columns": [
+            {
+              "expression": "user_b_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "swap_matches_user_a_id_users_id_fk": {
+          "name": "swap_matches_user_a_id_users_id_fk",
+          "tableFrom": "swap_matches",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_a_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "swap_matches_user_b_id_users_id_fk": {
+          "name": "swap_matches_user_b_id_users_id_fk",
+          "tableFrom": "swap_matches",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_b_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "swap_matches_class_a_fk": {
+          "name": "swap_matches_class_a_fk",
+          "tableFrom": "swap_matches",
+          "tableTo": "classes",
+          "columnsFrom": [
+            "course_code",
+            "class_a_code"
+          ],
+          "columnsTo": [
+            "course_code",
+            "code"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "swap_matches_class_b_fk": {
+          "name": "swap_matches_class_b_fk",
+          "tableFrom": "swap_matches",
+          "tableTo": "classes",
+          "columnsFrom": [
+            "course_code",
+            "class_b_code"
+          ],
+          "columnsTo": [
+            "course_code",
+            "code"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "swap_matches_distinct_users": {
+          "name": "swap_matches_distinct_users",
+          "value": "\"swap_matches\".\"user_a_id\" <> \"swap_matches\".\"user_b_id\""
+        },
+        "swap_matches_state": {
+          "name": "swap_matches_state",
+          "value": "\n    (\"swap_matches\".\"status\" = 'PENDING' and not (\"swap_matches\".\"consent_a\" and \"swap_matches\".\"consent_b\") and \"swap_matches\".\"scheduled_at\" is null)\n    or (\"swap_matches\".\"status\" = 'ACCEPTED' and \"swap_matches\".\"consent_a\" and \"swap_matches\".\"consent_b\" and \"swap_matches\".\"scheduled_at\" is null)\n    or (\"swap_matches\".\"status\" = 'REJECTED' and \"swap_matches\".\"scheduled_at\" is null)\n    or (\"swap_matches\".\"status\" = 'SCHEDULED' and \"swap_matches\".\"consent_a\" and \"swap_matches\".\"consent_b\" and \"swap_matches\".\"scheduled_at\" is not null)\n  "
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.users": {
+      "name": "users",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "display_name": {
+          "name": "display_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "is_demo": {
+          "name": "is_demo",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "contact_channel": {
+          "name": "contact_channel",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "contact_value": {
+          "name": "contact_value",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "users_contact_pair": {
+          "name": "users_contact_pair",
+          "value": "(\"users\".\"contact_channel\" is null and \"users\".\"contact_value\" is null) or\n    (nullif(\"users\".\"contact_channel\", '') is not null and nullif(\"users\".\"contact_value\", '') is not null)"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

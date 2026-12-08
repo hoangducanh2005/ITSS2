@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "courses": [
+    {
+      "courseCode": "DEMO101",
+      "classCode": "DEMO-01",
+      "alternativeClassCodes": ["DEMO-02"]
+    }
+  ]
+}

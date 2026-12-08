@@ -3,6 +3,14 @@ import { z } from "zod";
 export const matchStatusSchema = z.enum(["PENDING", "ACCEPTED", "REJECTED", "SCHEDULED"]);
 export const matchRoleSchema = z.enum(["A", "B"]);
 
+export const scheduleRequestSchema = z.object({
+  scheduledAt: z.string().datetime({ offset: true })
+    .regex(/(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/)
+    .refine((value) => Number.isFinite(Date.parse(value))),
+}).strict();
+
+export const emptyMutationSchema = z.object({}).strict();
+
 export const contactSchema = z.object({
   channel: z.string().min(1),
   value: z.string().min(1),
@@ -23,6 +31,8 @@ export const matchViewSchema = z.object({
 export const matchListResponseSchema = z.object({
   data: z.array(matchViewSchema),
 });
+
+export const matchResponseSchema = z.object({ data: matchViewSchema });
 
 export const apiErrorSchema = z.object({
   error: z.object({

@@ -6,8 +6,10 @@ test("two demo actors see safe consent states and contact gating", async ({ page
   await page.getByRole("button", { name: "Chọn tài khoản" }).click();
   await page.getByRole("link", { name: "Mở tính năng" }).first().click();
   await expect(page.getByText("Chưa có match")).toHaveCount(0);
-  await expect(page.getByText("Chờ bạn đồng ý")).toBeVisible();
-  await page.getByRole("link", { name: "Xem chi tiết" }).click();
+  const demoMatch = page.getByRole("article").filter({ hasText: "demo-match-001" });
+  await expect(demoMatch.getByText("Chờ bạn đồng ý")).toBeVisible();
+  await demoMatch.getByRole("link", { name: "Xem chi tiết" }).click();
+  await expect(page).toHaveURL(/\/swap\/demo-match-001$/);
   await expect(page.getByText("Liên hệ được phép")).toHaveCount(0);
   await page.getByRole("button", { name: "Đồng ý" }).click();
   await expect(page.getByText("Chờ đối phương")).toBeVisible();
@@ -17,8 +19,9 @@ test("two demo actors see safe consent states and contact gating", async ({ page
   await page.getByLabel("Chọn tài khoản demo").selectOption("demo-b");
   await page.getByRole("button", { name: "Chọn tài khoản" }).click();
   await page.getByRole("link", { name: "Mở tính năng" }).first().click();
-  await page.getByRole("link", { name: "Xem chi tiết" }).click();
-  await expect(page.getByText("Chờ bạn đồng ý")).toBeVisible();
+  await demoMatch.getByRole("link", { name: "Xem chi tiết" }).click();
+  await expect(page).toHaveURL(/\/swap\/demo-match-001$/);
+  await expect(page.locator("main header").getByText("Chờ bạn đồng ý")).toBeVisible();
   await page.getByRole("button", { name: "Đồng ý" }).click();
   await expect(page.getByText("Đã đồng ý", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("Liên hệ được phép")).toBeVisible();

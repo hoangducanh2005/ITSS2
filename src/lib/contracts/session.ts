@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const demoUserIdSchema = z.enum(["demo-a", "demo-b", "demo-outsider"]);
+export const demoSessionRequestSchema = z.object({ demoUserId: demoUserIdSchema }).strict();
 
 export const sessionViewSchema = z.object({
   user: z.object({

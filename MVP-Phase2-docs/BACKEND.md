@@ -1,7 +1,6 @@
 # Nguyễn Thái Giang - Backend & DevOps Engineer
 
-> **Greenfield:** Repo chỉ có docs. Đọc [BOOTSTRAP.md](BOOTSTRAP.md) trước. Được phép tạo source mới theo stack và ownership chung; các tham chiếu tới code cũ chỉ áp dụng nếu code đó thật sự tồn tại. Không dừng vì thiếu project manifest. Không tự scaffold project riêng.
-
+Ứng dụng Phase 2 đã có backend trong `src/app/api/`. Xem [contract v1](INTEGRATION-CONTRACT.md) và [hướng dẫn chạy backend](BACKEND-RUNBOOK.md) cho các lệnh migration, seed, kiểm thử và deploy.
 
 ## 1. Scope
 

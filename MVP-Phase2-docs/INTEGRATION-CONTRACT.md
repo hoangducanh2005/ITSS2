@@ -1,43 +1,43 @@
 # Shared integration contract - MVP Phase 2
 
-> **Greenfield:** Repo chỉ có docs. Đọc [BOOTSTRAP.md](BOOTSTRAP.md) trước. Được phép tạo source mới theo stack và ownership chung; các tham chiếu tới code cũ chỉ áp dụng nếu code đó thật sự tồn tại. Không dừng vì thiếu project manifest. Không tự scaffold project riêng.
-
-
 ## 1. Status and ground rules
 
-Đây là khung thống nhất nghiệp vụ để phát triển song song, không phải tài liệu API đã xác nhận từ source code. Giang chịu trách nhiệm #1: xác nhận baseline cụ thể bên dưới và công bố mọi thay đổi cho cả nhóm. Repo chưa có API; đây là contract greenfield đề xuất đủ để bắt đầu code.
+Contract v1 được triển khai ở `src/app/api/` và dùng schema chung tại `src/lib/contracts/`. Hướng dẫn chạy migration, seed và kiểm thử nằm ở [BACKEND-RUNBOOK.md](BACKEND-RUNBOOK.md).
 
 ## 2. Matching state model
 
 Trạng thái UI phụ thuộc vào người đang đăng nhập. Backend phải lưu hoặc suy ra consent của A và B độc lập, trạng thái từ chối và giờ đã chốt.
 
-| Điều kiện | UI cho actor | Hành động |
+| Điều kiện | UI cho actor | Hành động API được phép |
 |---|---|---|
 | Actor chưa đồng ý, match vẫn mở | Chờ bạn đồng ý | Đồng ý / Từ chối |
-| Actor đã đồng ý, người kia chưa | Chờ đối phương | Chờ; quyền từ chối sau khi đồng ý cần được contract chốt |
-| Hai bên đã đồng ý, chưa chốt giờ | Đã đồng ý | Xem liên hệ; chọn/chốt giờ theo quyền đã thống nhất |
+| Actor đã đồng ý, người kia chưa | Chờ đối phương | Chờ / Từ chối |
+| Hai bên đã đồng ý, chưa chốt giờ | Đã đồng ý | Xem liên hệ / Chốt giờ / Từ chối |
 | Hai bên đã đồng ý, đã chốt giờ | Đã chốt giờ | Xem liên hệ, thời gian, hướng dẫn QLĐT |
 | Match đã từ chối | Đã từ chối | Không đồng ý/chốt giờ, không trả liên hệ |
 
-Bốn trạng thái đầu là yêu cầu UI trong sheet. Trạng thái từ chối là trường hợp nghiệp vụ bổ sung bắt buộc xử lý vì sheet có API từ chối và cấm đổi trạng thái sau đó. Chính sách từ chối sau consent, ai được chốt giờ và có chốt lại hay không cần chốt rõ trong #1; đề xuất giữ đơn giản: cả hai actor có thể từ chối trước khi chốt, một trong hai actor được chốt sau khi đủ consent, trạng thái đã chốt khóa chỉnh sửa. Đây là đề xuất cần nhóm xác nhận, không phải yêu cầu đã được duyệt.
+Bốn trạng thái đầu mô tả luồng UI theo actor. Backend áp dụng chính sách mặc định của kế hoạch Phase 2. Cả hai actor có thể từ chối trước khi chốt giờ. Một trong hai actor được chốt khi đã đủ consent. Sau khi chốt hoặc từ chối, trạng thái được khóa.
 
 ## 3. API contract v1 (greenfield baseline)
 
-JSON API under `/api`. Shared TypeScript/Zod schemas in `src/lib/contracts/`. Auth: signed expiring HttpOnly session cookie, verified server-side; demo login accepts only allowlisted seeded demo identity when `DEMO_MODE` enabled, never production identities. Set Secure in HTTPS, SameSite=Lax, and validate origin for mutations. `GET /api/session` returns current synthetic user or 401; `POST /api/demo/session` accepts `{ "demoUserId": "demo-a" }`, sets cookie; `DELETE /api/session` clears cookie. Giang owns signing and verification. Do not expose signing secrets or accept actor in match mutation bodies.
+JSON API dưới `/api`. Phiên demo dùng cookie ký có hạn tám giờ, `HttpOnly`, `SameSite=Lax` và `Secure` trên HTTPS. Các mutation yêu cầu header `Origin` trùng origin của ứng dụng. Mỗi response dùng `Cache-Control: private, no-store`.
+
+- `POST /api/demo/session` nhận `{ "demoUserId": "demo-a" }`, trả `{ "user": { "id": "demo-a", "displayName": "Người dùng A (demo)", "role": "A" } }` và đặt cookie. Danh sách tài khoản gồm `demo-a`, `demo-b` và `demo-outsider`. `DEMO_MODE=true` và tài khoản có cờ `is_demo` là điều kiện cấp phiên.
+- `GET /api/session` trả cùng shape `{user}` cho phiên hiện tại hoặc 401. `DELETE /api/session` xóa cookie và trả `{ "data": null }`. Cookie demo mất hiệu lực với API khi tắt `DEMO_MODE`.
 
 - `GET /api/swaps` → `{data: MatchView[]}` filtered to current actor.
 - `GET /api/swaps/:id` → `{data: MatchView}`.
 - `POST /api/swaps/:id/accept` and `/reject` → `{data: MatchView}`; empty body or `{}`.
 - `POST /api/swaps/:id/schedule` body `{ "scheduledAt": "2026-12-09T09:00:00+07:00" }` (ISO 8601 with offset, valid future time at request). Response `{data: MatchView}`.
 - `MatchView`: `matchId: string`, `myConsent: boolean`, `otherConsent: boolean`, `status: PENDING | ACCEPTED | REJECTED | SCHEDULED`, `scheduledAt: string | null`, `myRole: A | B`, `courseCode: string`, `classCode: string`, optional `contact: {channel: string, value: string}` only for authorized participants with both consents and nonrejected status. Match detail may add agreed fields without leaking contact.
-- Error shape `{error:{code:string,message:string}}`. 401 `UNAUTHENTICATED`; 404 `MATCH_NOT_FOUND` for absent/outsider; 400 `INVALID_INPUT`; 409 `INVALID_STATE` for disallowed transitions; 500 `INTERNAL_ERROR`. Vietnamese user-facing messages, no stack traces. No contact in error payloads.
-- State policy: consent is per actor. Both actors can reject before schedule; rejected terminal. Both consents → ACCEPTED; either participant can schedule once; SCHEDULED terminal (same-time retry may return existing state; conflicting schedule returns 409). Repeated accept while pending/accepted is idempotent; reject retry returns same rejected state. Other terminal mutations return 409. Atomic updates prevent lost consent/races. `scheduledAt` stored as UTC, displayed Asia/Ho_Chi_Minh. Actor-specific label follows section 2.
+- Error shape `{error:{code:string,message:string}}`. 401 `UNAUTHENTICATED`, 403 `INVALID_ORIGIN`, 404 `MATCH_NOT_FOUND` cho ID thiếu hoặc actor ngoài match, 404 `DEMO_DISABLED` khi gọi login lúc tắt demo, 400 `INVALID_INPUT`, 409 `INVALID_STATE`, 500 `INTERNAL_ERROR`. Thông báo bằng tiếng Việt.
+- `matchId` là chuỗi định danh bất biến. `A`/`B` của match được xác định từ ID người tham gia trong DB. Hai consent chuyển match sang `ACCEPTED`. Gửi lại `accept` ở `PENDING`/`ACCEPTED`, `reject` ở `REJECTED`, hoặc `schedule` với cùng thời điểm ở `SCHEDULED` trả state hiện tại. Các mutation còn lại trên match đã từ chối/chốt giờ trả 409. PostgreSQL khóa hàng trong transaction để tuần tự hóa các yêu cầu ghi vào cùng match. API trả `scheduledAt` dưới dạng ISO 8601 UTC. Giao diện hiển thị giờ `Asia/Ho_Chi_Minh`.
 
 These concrete paths and shapes are the implementation default; changes require shared contract update, not separate competing definitions.
 
 ### Operation summary
 
-| Operation | Method đề xuất | Request tối thiểu | Response |
+| Operation | Method | Request tối thiểu | Response |
 |---|---|---|---|
 | Lấy match | GET | match ID, actor từ auth | Match state theo actor, contact nếu đủ quyền |
 | Đồng ý | POST | match ID | State mới nhất |
@@ -46,15 +46,20 @@ These concrete paths and shapes are the implementation default; changes require 
 
 Giang triển khai các URL, payload, response envelope, enum và error format v1 ở trên. Đức Anh dùng đúng contract cho mock/API client; Thắng dùng cùng contract cho test. Không gửi actor ID để thay thế việc xác thực bằng session/token.
 
-Ví dụ shape tối thiểu để thảo luận (không phải payload production):
+Ví dụ response chi tiết khi A đã đồng ý và B còn chờ:
 
 ```json
 {
-  "matchId": "demo-match-001",
-  "myConsent": true,
-  "otherConsent": false,
-  "status": "PENDING",
-  "scheduledAt": null
+  "data": {
+    "matchId": "demo-match-001",
+    "myConsent": true,
+    "otherConsent": false,
+    "status": "PENDING",
+    "scheduledAt": null,
+    "myRole": "A",
+    "courseCode": "DEMO101",
+    "classCode": "DEMO-01"
+  }
 }
 ```
 
