@@ -1,4 +1,5 @@
 import { FeatureCard } from "@/components/ui/feature-card";
+import { DemoAccountSelector } from "@/components/session/demo-account-selector";
 
 export default function HomePage() {
   return (
@@ -14,6 +15,8 @@ export default function HomePage() {
           <span className="rounded-lg border border-white/20 px-4 py-2 text-slate-300">Dữ liệu demo tổng hợp</span>
         </div>
       </section>
+
+      <DemoAccountSelector />
 
       <section className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end" id="features">
         <div>
