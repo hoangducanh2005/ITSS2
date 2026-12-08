@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("two demo actors see safe consent states and contact gating", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("class-swap:onboarding:v1", "completed"));
   await page.goto("/");
   await page.getByRole("button", { name: "Chọn tài khoản" }).click();
   await page.getByRole("link", { name: "Mở tính năng" }).first().click();

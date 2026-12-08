@@ -16,6 +16,7 @@ html {
 
 body {
   margin: 0;
+  padding-bottom: var(--tour-panel-space, 0px);
   background: #f5f7fb;
   color: #172033;
   font-family: Arial, Helvetica, sans-serif;
@@ -25,4 +26,10 @@ a:focus-visible,
 button:focus-visible {
   outline: 3px solid #315efb;
   outline-offset: 3px;
+}
+
+[data-tour-active="true"] {
+  outline: 3px solid #315efb;
+  outline-offset: 3px;
+  scroll-margin-top: 12px;
 }

@@ -1,5 +1,5 @@
-import { FeatureBoundary } from "@/components/ui/feature-boundary";
+import { ComboEditor } from "@/components/combo/combo-editor";
 
 export default function ComboPage() {
-  return <FeatureBoundary owner="Hoàng Văn Thắng" title="Lịch dự phòng" />;
+  return <ComboEditor />;
 }
