@@ -23,7 +23,7 @@ export function canAccept(match: Pick<MatchView, "myConsent" | "status">) {
 }
 
 export function canReject(match: Pick<MatchView, "status">) {
-  return match.status === "PENDING";
+  return match.status === "PENDING" || match.status === "ACCEPTED";
 }
 
 export function canSchedule(match: Pick<MatchView, "status" | "myConsent" | "otherConsent">) {

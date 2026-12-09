@@ -8,6 +8,20 @@ function toVietnamIso(localValue: string) {
   return `${localValue.length === 16 ? `${localValue}:00` : localValue}+07:00`;
 }
 
+function toVietnamLocalInputValue(date: Date) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  return `${values.year}-${values.month}-${values.day}T${values.hour}:${values.minute}`;
+}
+
 function formatVietnamTime(value: string) {
   return new Intl.DateTimeFormat("vi-VN", {
     dateStyle: "full",
@@ -57,7 +71,7 @@ export function SchedulePanel({ match, saving, onSchedule }: { match: MatchView;
       <form className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end" onSubmit={submit}>
         <div className="flex-1">
           <label className="text-sm font-semibold" htmlFor="schedule-time">Thời gian Việt Nam</label>
-          <input className="mt-2 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" id="schedule-time" min={new Date().toISOString().slice(0, 16)} onChange={(event) => setValue(event.target.value)} type="datetime-local" value={value} />
+          <input className="mt-2 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" id="schedule-time" min={toVietnamLocalInputValue(new Date())} onChange={(event) => setValue(event.target.value)} type="datetime-local" value={value} />
         </div>
         <button className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50" disabled={saving} type="submit">{saving ? "Đang chốt..." : "Chốt giờ"}</button>
       </form>
