@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { matchViewSchema } from "@/lib/contracts/match";
-import { actorStateCopy, getActorState } from "@/components/swap/status";
+import { actorStateCopy, canReject, getActorState } from "@/components/swap/status";
 
 describe("Phase 2 bootstrap", () => {
   it("validates the shared match contract without exposing contact prematurely", () => {
@@ -25,5 +25,12 @@ describe("Phase 2 bootstrap", () => {
     expect(actorStateCopy[getActorState({ myConsent: true, otherConsent: true, status: "ACCEPTED" })].label).toBe("Đã đồng ý");
     expect(actorStateCopy[getActorState({ myConsent: true, otherConsent: true, status: "SCHEDULED" })].label).toBe("Đã chốt giờ");
     expect(actorStateCopy[getActorState({ myConsent: false, otherConsent: false, status: "REJECTED" })].label).toBe("Đã từ chối");
+  });
+
+  it("allows rejection until the match is scheduled", () => {
+    expect(canReject({ status: "PENDING" })).toBe(true);
+    expect(canReject({ status: "ACCEPTED" })).toBe(true);
+    expect(canReject({ status: "SCHEDULED" })).toBe(false);
+    expect(canReject({ status: "REJECTED" })).toBe(false);
   });
 });
