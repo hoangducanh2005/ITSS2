@@ -1,9 +1,9 @@
 import { apiRequest } from "@/lib/api-client/http";
 import { isMockApiEnabled, mockAccept, mockGetSwap, mockListSwaps, mockReject, mockSchedule } from "@/lib/api-client/mock";
-import { matchListResponseSchema, matchViewSchema, type MatchView } from "@/lib/contracts/match";
+import { matchListResponseSchema, matchResponseSchema, scheduleRequestSchema, type MatchView } from "@/lib/contracts/match";
 
 function parseMatchResponse(body: unknown): { data: MatchView } {
-  return { data: matchViewSchema.parse((body as { data: unknown }).data) };
+  return matchResponseSchema.parse(body);
 }
 
 export async function listSwaps(): Promise<{ data: MatchView[] }> {
@@ -28,8 +28,9 @@ export async function rejectSwap(matchId: string): Promise<{ data: MatchView }> 
 
 export async function scheduleSwap(matchId: string, scheduledAt: string): Promise<{ data: MatchView }> {
   if (isMockApiEnabled) return mockSchedule(scheduledAt);
+  const body = scheduleRequestSchema.parse({ scheduledAt });
   return parseMatchResponse(await apiRequest<unknown>(`/api/swaps/${encodeURIComponent(matchId)}/schedule`, {
     method: "POST",
-    body: JSON.stringify({ scheduledAt }),
+    body: JSON.stringify(body),
   }));
 }
