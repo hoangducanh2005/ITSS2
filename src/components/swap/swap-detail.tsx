@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { ApiClientError } from "@/lib/api-client/http";
+import { ApiClientError, userFacingApiMessage } from "@/lib/api-client/http";
 import { acceptSwap, getSwap, rejectSwap, scheduleSwap } from "@/lib/api-client/swaps";
 import { actorStateCopy, canAccept, canReject, getActorState } from "@/components/swap/status";
 import { SchedulePanel } from "@/components/swap/schedule-panel";
@@ -38,7 +38,7 @@ export function SwapDetail({ matchId }: { matchId: string }) {
       if (cause instanceof ApiClientError && (cause.status === 409 || cause.code === "INVALID_STATE")) {
         setError("Match vừa thay đổi hoặc thao tác không còn hợp lệ. Đang tải trạng thái mới nhất...");
         await load();
-      } else setError("Thao tác chưa thành công. Trạng thái hiện tại không bị giả lập thành công.");
+      } else setError(userFacingApiMessage(cause, "Thao tác chưa thành công. Trạng thái hiện tại không bị giả lập thành công."));
     } finally {
       setSaving(false);
     }

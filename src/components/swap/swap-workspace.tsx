@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ApiClientError } from "@/lib/api-client/http";
+import { ApiClientError, userFacingApiMessage } from "@/lib/api-client/http";
 import { getSession } from "@/lib/api-client/session";
 import { listSwaps } from "@/lib/api-client/swaps";
 import type { MatchView } from "@/lib/contracts/match";
@@ -27,7 +27,7 @@ export function SwapWorkspace() {
       setMatches((await listSwaps()).data);
     } catch (cause) {
       if (cause instanceof ApiClientError && cause.status === 401) setError("Phiên đăng nhập đã hết hạn. Hãy chọn lại tài khoản demo.");
-      else setError("Không thể tải danh sách match. Hãy thử lại.");
+      else setError(userFacingApiMessage(cause, "Không thể tải danh sách match. Hãy thử lại."));
     } finally {
       setLoading(false);
     }

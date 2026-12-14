@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { userFacingApiMessage } from "@/lib/api-client/http";
 import { clearSession, createDemoSession, getSession } from "@/lib/api-client/session";
 import type { DemoUserId, SessionView } from "@/lib/contracts/session";
 
@@ -36,8 +37,8 @@ export function DemoAccountSelector() {
     setError(null);
     try {
       setSession(await createDemoSession(selectedUser));
-    } catch {
-      setError("Không thể chọn tài khoản demo. Máy chủ có thể chưa bật DEMO_MODE.");
+    } catch (cause) {
+      setError(userFacingApiMessage(cause, "Không thể chọn tài khoản demo. Máy chủ có thể chưa bật DEMO_MODE."));
     } finally {
       setSaving(false);
     }
@@ -49,8 +50,8 @@ export function DemoAccountSelector() {
     try {
       await clearSession();
       setSession(null);
-    } catch {
-      setError("Không thể đăng xuất phiên hiện tại.");
+    } catch (cause) {
+      setError(userFacingApiMessage(cause, "Không thể đăng xuất phiên hiện tại."));
     } finally {
       setSaving(false);
     }
