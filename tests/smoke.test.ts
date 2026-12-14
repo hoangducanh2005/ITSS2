@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { matchViewSchema } from "@/lib/contracts/match";
+import { ApiClientError, userFacingApiMessage } from "@/lib/api-client/http";
 import { actorStateCopy, canReject, getActorState } from "@/components/swap/status";
 
 describe("Phase 2 bootstrap", () => {
@@ -32,5 +33,11 @@ describe("Phase 2 bootstrap", () => {
     expect(canReject({ status: "ACCEPTED" })).toBe(true);
     expect(canReject({ status: "SCHEDULED" })).toBe(false);
     expect(canReject({ status: "REJECTED" })).toBe(false);
+  });
+
+  it("keeps sanitized Vietnamese API errors visible to users", () => {
+    expect(userFacingApiMessage(new ApiClientError("Thời gian không hợp lệ.", "INVALID_INPUT", 400), "Lỗi chung")).toBe("Thời gian không hợp lệ.");
+    expect(userFacingApiMessage(new ApiClientError("internal details", "INTERNAL_ERROR", 500), "Lỗi chung")).toBe("Lỗi chung");
+    expect(userFacingApiMessage(new Error("network failure"), "Lỗi chung")).toBe("Lỗi chung");
   });
 });

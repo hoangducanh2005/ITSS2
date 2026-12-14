@@ -12,6 +12,20 @@ export class ApiClientError extends Error {
   }
 }
 
+const userVisibleApiCodes = new Set([
+  "UNAUTHENTICATED",
+  "INVALID_ORIGIN",
+  "MATCH_NOT_FOUND",
+  "DEMO_DISABLED",
+  "INVALID_INPUT",
+  "INVALID_STATE",
+]);
+
+export function userFacingApiMessage(cause: unknown, fallback: string) {
+  if (cause instanceof ApiClientError && userVisibleApiCodes.has(cause.code)) return cause.message;
+  return fallback;
+}
+
 export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, {
     ...init,
