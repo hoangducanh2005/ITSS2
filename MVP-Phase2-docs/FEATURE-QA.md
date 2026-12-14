@@ -97,7 +97,7 @@ npx playwright test --config playwright.qa.config.ts
 
 | ID | Môi trường và cách tái hiện | Mong đợi và thực tế | Owner và trạng thái |
 |---|---|---|---|
-| QA-01 | Preview, đăng nhập `demo-a`, mở `/swap/demo-match-003` đang **Đã đồng ý** | Cần có nút **Từ chối** trước khi chốt giờ. UI hiện chỉ cho chốt giờ. Bài API HTTP xác nhận thao tác từ chối vẫn hợp lệ ở trạng thái này. | Đức Anh, #17. Tái hiện lại được ở 375 px trên preview cuối. |
+| QA-01 | Preview, đăng nhập `demo-a`, mở `/swap/demo-match-003` đang **Đã đồng ý** | Đã sửa: UI có nút **Từ chối** trước khi chốt giờ; API giữ trạng thái terminal sau thao tác. E2E local desktop/375 px đã pass. Cần retest trên preview mới. | Đức Anh, #17. Fixed in `main`; chờ redeploy/retest URL thật. |
 | QA-02 | Preview đầu tiên, mở trang chủ lần đầu ở 375 px | Thẻ **Lịch dự phòng** cần nằm phía trên bảng hướng dẫn. Bảng ban đầu che nội dung thẻ khi trang đã cuộn tới cuối. Bản sửa chừa vùng cuộn khi bảng mở. | Thắng, #10. Retest đạt ở desktop và 375 px trên preview cuối. |
 
 Tài liệu PDF và nhân vật dẫn chuyện gốc chưa có trong repo. Hướng dẫn hiện dùng thương hiệu Class Swap MVP sẵn có và năm bước tiếng Việt.
