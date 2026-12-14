@@ -1,4 +1,4 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { inArray } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { demoUserIdSchema } from "../src/lib/contracts/session";
 import { classes, courses, swapMatches, users } from "../src/lib/server/db/schema";
@@ -12,14 +12,18 @@ export async function seedDemo(db: NodePgDatabase) {
   if (process.env.DEMO_MODE !== "true") throw new Error("Set DEMO_MODE=true for the demo database.");
 
   await db.transaction(async (tx) => {
-    await tx.insert(users).values([
+    const demoUserRows = [
       { id: userAId, displayName: "Người dùng A (demo)", isDemo: true, contactChannel: "email", contactValue: "demo-a@example.test" },
       { id: userBId, displayName: "Người dùng B (demo)", isDemo: true, contactChannel: "email", contactValue: "demo-b@example.test" },
       { id: outsiderId, displayName: "Người ngoài match (demo)", isDemo: true },
-    ]).onConflictDoNothing();
-    const demoUsers = await tx.select({ id: users.id }).from(users)
-      .where(and(eq(users.isDemo, true), inArray(users.id, demoUserIdSchema.options)));
-    if (demoUsers.length !== demoUserIdSchema.options.length) throw new Error("Demo user ID is already reserved by an existing account.");
+    ] as const;
+    const existingUsers = await tx.select({ id: users.id, isDemo: users.isDemo }).from(users)
+      .where(inArray(users.id, demoUserIdSchema.options));
+    const reservedUser = existingUsers.find((user) => !user.isDemo);
+    if (reservedUser) throw new Error("Demo user ID is already reserved by an existing account.");
+    const existingIds = new Set(existingUsers.map((user) => user.id));
+    const missingUsers = demoUserRows.filter((user) => !existingIds.has(user.id));
+    if (missingUsers.length > 0) await tx.insert(users).values(missingUsers);
 
     await tx.insert(courses).values({ code: courseCode, title: "Học phần minh họa" }).onConflictDoNothing();
     await tx.insert(classes).values([
