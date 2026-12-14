@@ -15,6 +15,7 @@
 3. Khi bạn chưa đồng ý, chọn **Đồng ý** hoặc **Từ chối**.
 4. Nếu mới có một phía đồng ý, màn hình hiển thị **Chờ đối phương** và không hiển thị liên hệ.
 5. Khi cả hai phía đồng ý, thông tin liên hệ được API cấp mới có thể xuất hiện.
+6. Trước khi chốt giờ, một trong hai phía vẫn có thể chọn **Từ chối** để kết thúc match.
 
 ## Chốt giờ phối hợp
 
@@ -27,7 +28,7 @@
 
 - **Chờ bạn đồng ý:** bạn có thể đồng ý hoặc từ chối.
 - **Chờ đối phương:** đang đợi phía còn lại.
-- **Đã đồng ý:** có thể chọn giờ.
+- **Đã đồng ý:** có thể chọn giờ hoặc từ chối trước khi chốt giờ.
 - **Đã chốt giờ:** xem giờ và hướng dẫn QLĐT; không chỉnh sửa lại.
 - **Đã từ chối:** trạng thái kết thúc; không thể tiếp tục thao tác.
 - Khi có xung đột, tải lại để xem trạng thái mới nhất; không coi request lỗi là thành công.
